@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Scatto Matto</title>
+<meta name="description" content="Dodici gare di atletica in pixel art, da soli o in compagnia: da 1 a 4 giocatori sullo stesso dispositivo. Si installa su telefono e computer e funziona senza rete.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#181828">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scatto Matto">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage"><canvas id="scr" width="384" height="216" aria-label="Campo di gara"></canvas></main>
+<div id="tocco" aria-hidden="true">
+  <div id="pad"><i></i><span>Sfrega</span></div>
+  <div id="zAlto" class="zona"><span>Azione</span></div>
+  <div id="zBasso" class="zona"><span>Azione</span></div>
+</div>
+<div id="barra"><button id="pausa">Pausa</button><button id="audio">Audio sì</button></div>
+<section id="ui" hidden></section>
+<script src="motore.js"></script>
+<script src="sim.js"></script>
+<script src="atleti.js"></script>
+<script src="scena.js"></script>
+<script src="disegno.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

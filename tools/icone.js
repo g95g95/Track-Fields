@@ -1,0 +1,13 @@
+// node tools/icone.js - rifa' icone e anteprime usando la grafica del gioco (serve Playwright)
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), srv = require('./server.js'), G = path.join(__dirname, '../game/icone'), D = path.join(__dirname, '../docs');
+srv.listen(0, async () => {
+  fs.mkdirSync(G, { recursive: true }); fs.mkdirSync(D, { recursive: true }); const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 768, height: 432 }, deviceScaleFactor: 2 }); await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction(() => window.SCATTO && SCATTO.g);
+  const icona = (px, margine) => p.evaluate(({ px, margine }) => {
+    const M = Motore, n = 64, S = Scena.stadio('aia'), c = document.createElement('canvas'); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) M.dot(x, y, y < 40 ? S.grad[y * 2 + 10] : (y - 40) % 8 === 0 ? 0xffffffff : S.c.pista[(x + 64 - y >> 4) & 1]);
+    M.disc(50, 13, 6, M.hx('#ffe860')); for (const [w, y] of [[14, 26], [9, 32], [12, 38]]) M.rect(3, y, w, 2, 0xffffffff); Atleti.disegna(Atleti.P.corre(2, 1), 35, 56, Atleti.CAST[0], { vento: 1 });
+    const t = document.createElement('canvas'); t.width = t.height = n; const g = t.getContext('2d'), d = g.createImageData(n, n), o = new Uint32Array(d.data.buffer); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) o[y * n + x] = M.fb[y * M.W + x]; g.putImageData(d, 0, 0);
+    c.width = c.height = px; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.fillStyle = '#4ca4f4'; q.fillRect(0, 0, px, px); if (margine) { q.drawImage(t, 0, 63, 64, 1, 0, px - margine - 1, px, margine + 1); q.drawImage(t, 0, 0, 64, 1, 0, 0, px, margine); q.drawImage(t, 0, 0, 1, 64, 0, margine, margine, px - 2 * margine); q.drawImage(t, 63, 0, 1, 64, px - margine, margine, margine, px - 2 * margine); } q.drawImage(t, margine, margine, px - 2 * margine, px - 2 * margine); return c.toDataURL().split(',')[1];
+  }, { px, margine });
+  for (const [f, px, m] of [['icona-180', 180, 0], ['icona-192', 192, 0], ['icona-512', 512, 0], ['maschera-512', 512, 64]]) fs.writeFileSync(`${G}/${f}.png`, Buffer.from(await icona(px, m), 'base64'));
+  await p.evaluate(() => { document.getElementById('barra').style.display = 'none'; const S = SCATTO; S.avvia('ostacoli', S.squadra(), () => { }); const g = S.g, a = g.atleti[0]; a.skill = .75; g.setInput = () => { a.inp.act = 0; if (g.count <= 0) g.pilota(a); }; }); await p.waitForFunction(() => SCATTO.g.atleti[0].salto > .15 && SCATTO.g.atleti[0].x > 40, null, { polling: 8 }); await p.screenshot({ path: `${G}/schermata.png` }); fs.copyFileSync(`${G}/schermata.png`, `${D}/anteprima.png`); await b.close(); srv.close();
+});
